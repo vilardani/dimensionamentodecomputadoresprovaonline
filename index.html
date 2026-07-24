@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Afya | Infraestrutura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Cor base do logo Afya */
+        .bg-afya { background-color: #d80053; }
+        .text-afya { color: #d80053; }
+        .border-afya { border-color: #d80053; }
+        .hover-afya:hover { background-color: #b30045; }
+        .focus-afya:focus { border-color: #d80053; ring-color: #d80053; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white p-6 md:p-10 rounded-3xl shadow-xl">
+        <div class="mb-8 flex items-center justify-between border-b-2 border-afya pb-6">
+            <h1 class="text-3xl font-extrabold text-gray-800">
+                Dimensionamento de <span class="text-afya">Infraestrutura</span>
+            </h1>
+            <div class="text-afya font-bold text-3xl italic tracking-tighter">Afya</div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-gray-700 font-bold mb-2">Total de provas a aplicar</label>
+                <input type="number" id="candidatos" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-afya transition" placeholder="Ex: 5000">
+            </div>
+            <div>
+                <label class="block text-gray-700 font-bold mb-2">Margem de Segurança (%)</label>
+                <input type="number" id="margem" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-afya transition" value="10">
+            </div>
+
+            <div class="col-span-full mt-4">
+                <h2 class="text-lg font-bold text-gray-700 mb-4">Agenda de Aplicação</h2>
+            </div>
+
+            <div>
+                <label class="block text-gray-700 font-medium mb-2">Dias de semana (Seg-Sex)</label>
+                <input type="number" id="dias-semana" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-afya outline-none" value="0">
+            </div>
+            <div>
+                <label class="block text-gray-700 font-medium mb-2">Horários por dia</label>
+                <input type="number" id="horarios-semana" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-afya outline-none" value="0">
+            </div>
+
+            <div>
+                <label class="block text-gray-700 font-medium mb-2">Sábados de aplicação</label>
+                <input type="number" id="sabados" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-afya outline-none" value="0">
+            </div>
+            <div>
+                <label class="block text-gray-700 font-medium mb-2">Horários por sábado</label>
+                <input type="number" id="horarios-sabado" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-afya outline-none" value="0">
+            </div>
+        </div>
+
+        <button onclick="calcular()" class="w-full mt-10 bg-afya text-white font-bold py-5 rounded-2xl shadow-lg hover:bg-[#b30045] transition duration-300 transform hover:scale-[1.01]">
+            Calcular Capacidade Necessária
+        </button>
+
+        <div id="resultado" class="mt-8 p-8 bg-gray-50 rounded-2xl hidden border-l-8 border-afya shadow-inner">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Resultado do Dimensionamento</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-sm text-gray-500">Total de turnos</p>
+                    <p id="res-turnos" class="text-3xl font-black text-afya">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-sm text-gray-500">Computadores simultâneos</p>
+                    <p id="res-pcs" class="text-3xl font-black text-afya">0</p>
+                </div>
+            </div>
+            <p class="text-gray-500 mt-6 text-xs italic">
+                * Cálculo baseado na distribuição equitativa dos candidatos (incluindo margem de segurança) pelo total de turnos de aplicação.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function calcular() {
+            const totalCand = parseInt(document.getElementById('candidatos').value) || 0;
+            const margem = (parseInt(document.getElementById('margem').value) || 0) / 100;
+            const diasSemana = parseInt(document.getElementById('dias-semana').value) || 0;
+            const horSemana = parseInt(document.getElementById('horarios-semana').value) || 0;
+            const sabados = parseInt(document.getElementById('sabados').value) || 0;
+            const horSabado = parseInt(document.getElementById('horarios-sabado').value) || 0;
+
+            if (totalCand <= 0) {
+                alert('Por favor, informe um número válido de candidatos.');
+                return;
+            }
+
+            const totalTurnos = (diasSemana * horSemana) + (sabados * horSabado);
+
+            if (totalTurnos === 0) {
+                alert('Informe pelo menos um horário de aplicação para o cálculo.');
+                return;
+            }
+
+            const comMargem = totalCand * (1 + margem);
+            const pcsNecessarios = Math.ceil(comMargem / totalTurnos);
+
+            document.getElementById('res-turnos').innerText = totalTurnos;
+            document.getElementById('res-pcs').innerText = pcsNecessarios;
+            document.getElementById('resultado').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
